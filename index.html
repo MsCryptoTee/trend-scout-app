@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend Scout - US Trending Searches</title>
+<style>
+body{font-family:Arial;margin:30px;max-width:1000px}
+h1{margin-bottom:5px}
+.card{border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px}
+small{color:#666}
+button{padding:8px 12px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<h1>Trend Scout 🇺🇸</h1>
+<p>Live trending searches in the United States.</p>
+
+<button onclick="loadTrends()">Refresh</button>
+
+<div id="results"></div>
+
+<script>
+async function loadTrends(){
+  document.getElementById("results").innerHTML = "Loading...";
+  const res = await fetch("/api/trends?geo=US");
+  const xml = await res.text();
+  const doc = new DOMParser().parseFromString(xml,"text/xml");
+  const items = [...doc.querySelectorAll("item")];
+
+  let html = "";
+  items.slice(0,30).forEach(item=>{
+    const title = item.querySelector("title")?.textContent;
+    const link = item.querySelector("link")?.textContent;
+    const traffic = item.querySelector("ht\\:approx_traffic")?.textContent || "";
+
+    html += `
+      <div class="card">
+        <strong>${title}</strong><br>
+        <small>${traffic}</small><br>
+        <a href="${link}" target="_blank" rel="noopener">Read more</a>
+      </div>
+    `;
+  });
+
+  document.getElementById("results").innerHTML = html;
+}
+loadTrends();
+</script>
+
+</body>
+</html>
